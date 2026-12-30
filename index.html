@@ -1,210 +1,73 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#07091a">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NiveshPulseTrade</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<style>
-:root{--bg:#07091a;--panel:#10142e;--line:#283060;--ink:#e8ecff;--dim:#8d96c4;--ice:#5ee7ff;--vio:#9b7bff;--up:#2ee6a0;--down:#ff5c8a}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(900px 400px at 80% -10%,#2a1c6b88,transparent),var(--bg);color:var(--ink);font:14px Sora,sans-serif}
-header,nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-header{justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
-h1{margin:0;font-size:22px;font-weight:800;color:var(--ice);text-shadow:0 0 18px #5ee7ff88}
-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:12px}
-@media(max-width:760px){main{grid-template-columns:1fr}}
-section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
-button,select,input{font:inherit;color:var(--ink);background:#181d40;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
-button{cursor:pointer}button:focus-visible{outline:2px solid var(--ice)}
-button.on{border-color:var(--ice);box-shadow:0 0 12px #5ee7ff55}
-.buy{background:var(--up);color:#032216;font-weight:600;flex:1}.sell{background:var(--down);color:#2b0010;font-weight:600;flex:1}
-#price{font-size:32px;font-weight:800;margin:8px 0}
-#chart,#world{height:430px}
-input{width:100%;margin:6px 0 10px}
-small{color:var(--dim)}
-#log{max-height:180px;overflow:auto;padding-left:18px;color:var(--dim)}
-[hidden]{display:none!important}
-</style>
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="styles.css" />
+<meta name="theme-color" content="#0e1116" />
 </head>
 <body>
-<header>
-  <h1>NiveshPulseTrade</h1>
-  <nav><button id="tabC" class="on">Crypto paper trading</button><button id="tabW">World markets</button><button id="tabT">Settings and tools</button><button id="login">Sign in with Google</button></nav>
-</header>
-<main id="crypto">
-  <div>
-    <section>
-      <div class="row">
-        <select id="sym" aria-label="Coin"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option><option>XRPUSDT</option></select>
-        <select id="tf" aria-label="Candle time"><option>1m</option><option>5m</option><option>15m</option><option>1h</option><option>1d</option></select>
-        <small id="status">Connecting…</small>
+<div class="app">
+  <header>
+    <div class="logo">📈 NiveshPulseTrade</div>
+    <div class="balance">Cash: <b id="cash">$10,000.00</b></div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <h3>Market</h3>
+        <div class="ticker" id="ticker"></div>
+        <div class="price" id="price">$0.00</div>
+        <div class="change" id="change">—</div>
+        <canvas id="chart"></canvas>
       </div>
-      <div id="price">—</div>
-      <div id="chart"></div>
-    </section>
+
+      <div class="panel" style="margin-top:16px">
+        <h3>Order</h3>
+        <div class="form-row">
+          <select id="orderType">
+            <option value="market">Market</option>
+            <option value="limit">Limit</option>
+          </select>
+          <input type="number" id="qty" placeholder="Quantity" min="0" step="any" value="1" />
+        </div>
+        <div class="form-row" id="limitRow" style="display:none">
+          <input type="number" id="limitPrice" placeholder="Limit price" step="any" />
+        </div>
+        <div class="actions">
+          <button class="btn btn-buy" id="buyBtn">Buy</button>
+          <button class="btn btn-sell" id="sellBtn">Sell</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h3>Portfolio</h3>
+        <div class="stats">
+          <div class="stat"><label>Equity</label><div id="equity">$10,000.00</div></div>
+          <div class="stat"><label>Unrealized P&L</label><div id="unreal">$0.00</div></div>
+          <div class="stat"><label>Realized P&L</label><div id="realized">$0.00</div></div>
+          <div class="stat"><label>Win Rate</label><div id="winrate">—</div></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <div class="tabs">
+          <button class="active" data-tab="positions">Positions</button>
+          <button data-tab="orders">Orders</button>
+          <button data-tab="history">History</button>
+        </div>
+        <div id="tabContent"></div>
+        <button class="btn btn-ghost" id="resetBtn" style="margin-top:12px">Reset Account</button>
+      </div>
+    </div>
   </div>
-  <aside>
-    <section>
-      <div>Virtual cash: <b id="cash"></b> USDT</div>
-      <div>Holding: <b id="hold"></b></div>
-      <div>Total value: <b id="total"></b> USDT</div>
-      <p><label>Order amount (USDT)<input id="amt" type="number" min="1" value="500"></label></p>
-      <div class="row"><button class="buy" id="buy">Buy</button><button class="sell" id="sell">Sell</button></div>
-      <p><label>Limit price (optional bid)<input id="limit" type="number" min="0" placeholder="Empty = market price"></label></p>
-      <div class="row"><button id="square">Square off all</button><button id="algo">Start algo (EMA 9/21)</button></div>
-      <small>Paper trading only. No real money. Intraday: use “Square off all” to close the day.</small>
-    </section>
-    <section><b>Activity</b><ul id="log"></ul></section>
-  </aside>
-</main>
-<div id="worldWrap" hidden style="padding:12px">
-  <section><small>Search any symbol inside the chart. Some exchanges are delayed or unavailable in the free widget. View only.</small><div class="row" id="mk"></div><div id="world"></div></section>
 </div>
-<div id="tools" hidden style="padding:12px"><section><b>Settings: 51 tools</b>
-<input id="find" placeholder="Help: type a word, e.g. stop loss"><div class="row" id="list"></div></section>
-<section id="info" hidden><h3 id="tn"></h3><p id="tw"></p><p id="td"></p><p id="tx"></p><div id="tc" style="height:380px"></div></section></div>
-<script>
-// Paste your Firebase web config here to turn on Google login
-const firebaseConfig = { apiKey:"", authDomain:"", projectId:"", appId:"" };
 
-const $=id=>document.getElementById(id);
-const fmt=n=>n.toLocaleString("en-US",{maximumFractionDigits:n<10?4:2});
-let user="guest",acct,candles=[],ws,px=0,algoOn=false,orders=[],gen=0;
-const prices={};
-const load=()=>{try{acct=JSON.parse(localStorage.getItem("orbit_"+user))}catch(e){acct=null}acct=acct||{cash:10000,pos:{}};render()};
-const save=()=>{try{localStorage.setItem("orbit_"+user,JSON.stringify(acct))}catch(e){}};
-const log=t=>{const li=document.createElement("li");li.textContent=new Date().toLocaleTimeString()+" "+t;$("log").prepend(li)};
-
-const chart=LightweightCharts.createChart($("chart"),{autoSize:true,layout:{background:{color:"transparent"},textColor:"#8d96c4"},grid:{vertLines:{color:"#1b2148"},horzLines:{color:"#1b2148"}},timeScale:{timeVisible:true}});
-const series=chart.addCandlestickSeries({upColor:"#2ee6a0",downColor:"#ff5c8a",borderVisible:false,wickUpColor:"#2ee6a0",wickDownColor:"#ff5c8a"});
-
-function render(){
-  const s=$("sym").value,q=acct.pos[s]||0;
-  $("cash").textContent=fmt(acct.cash);
-  $("hold").textContent=q.toFixed(5)+" "+s.replace("USDT","");
-  let t=acct.cash;for(const k in acct.pos)t+=acct.pos[k]*(prices[k]||0);
-  const missing=Object.keys(acct.pos).some(k=>acct.pos[k]>0&&!prices[k]);
-  $("total").textContent=missing?"open each held coin once":fmt(t);
-}
-function trade(side,sym,price,usdt,tag){
-  const q=acct.pos[sym]||0;
-  if(!(price>0&&usdt>0))return log("Waiting for price or a valid amount");
-  if(side==="buy"){
-    if(usdt>acct.cash)return log("Not enough virtual cash");
-    acct.cash-=usdt;acct.pos[sym]=q+usdt/price;
-  }else{
-    const n=Math.min(q,usdt/price);
-    if(!n)return log("Nothing to sell in "+sym);
-    acct.cash+=n*price;acct.pos[sym]=q-n;
-  }
-  log(tag+" "+side+" "+sym+" at "+fmt(price));save();render();
-}
-function order(side){
-  const s=$("sym").value,a=+$("amt").value,l=+$("limit").value;
-  if(l>0){orders.push({side,s,a,l,user});log("Limit "+side+" placed at "+fmt(l)+" (keep this coin open)")}
-  else trade(side,s,px,a,"Market");
-}
-function ema(n){let e=candles[0].close;return candles.map(c=>e=c.close*2/(n+1)+e*(1-2/(n+1)))}
-function runAlgo(){
-  const f=ema(9),s=ema(21),i=candles.length-1,sym=$("sym").value;
-  if(f[i-1]<=s[i-1]&&f[i]>s[i])trade("buy",sym,px,+$("amt").value,"Algo");
-  if(f[i-1]>=s[i-1]&&f[i]<s[i])trade("sell",sym,px,+$("amt").value,"Algo");
-}
-const toBar=(t,o,h,l,c)=>({time:t/1000,open:+o,high:+h,low:+l,close:+c});
-async function connect(){
-  const id=++gen,s=$("sym").value,tf=$("tf").value;
-  if(ws)ws.close();
-  candles=[];px=0;series.setData([]);$("price").textContent="—";$("status").textContent="Connecting…";render();
-  try{
-    const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${s}&interval=${tf}&limit=300`);
-    if(!r.ok)throw 0;
-    const d=await r.json();if(id!==gen)return;
-    candles=d.map(k=>toBar(k[0],k[1],k[2],k[3],k[4]));series.setData(candles);
-  }catch(e){if(id===gen)$("status").textContent="Data did not load. Check internet and reload.";return}
-  ws=new WebSocket(`wss://data-stream.binance.vision/ws/${s.toLowerCase()}@kline_${tf}`);
-  ws.onopen=()=>$("status").textContent="Live";
-  ws.onclose=()=>{if(id===gen){$("status").textContent="Reconnecting…";setTimeout(()=>{if(id===gen)connect()},3000)}};
-  ws.onmessage=m=>{
-    if(id!==gen)return;
-    const k=JSON.parse(m.data).k,b=toBar(k.t,k.o,k.h,k.l,k.c);
-    if(candles.at(-1).time===b.time)candles[candles.length-1]=b;else candles.push(b);
-    series.update(b);px=prices[s]=b.close;
-    $("price").textContent=fmt(px);$("price").style.color=b.close>=b.open?"var(--up)":"var(--down)";
-    orders=orders.filter(o=>{
-      if(o.s!==s||o.user!==user||(o.side==="buy"?px>o.l:px<o.l))return true;
-      trade(o.side,s,px,o.a,"Limit");return false});
-    if(k.x&&algoOn)runAlgo();
-    render();
-  };
-}
-$("sym").onchange=$("tf").onchange=()=>{if(algoOn)$("algo").click();connect()};
-$("buy").onclick=()=>order("buy");$("sell").onclick=()=>order("sell");
-$("square").onclick=()=>{
-  if(algoOn)$("algo").click();orders=[];
-  for(const k in acct.pos){
-    if(!acct.pos[k])continue;
-    if(prices[k])trade("sell",k,prices[k],Infinity,"Square off");else log("Open "+k+" first, then square off");
-  }
-};
-$("algo").onclick=()=>{algoOn=!algoOn;$("algo").classList.toggle("on",algoOn);$("algo").textContent=algoOn?"Stop algo":"Start algo (EMA 9/21)";log(algoOn?"Algo started":"Algo stopped")};
-
-
-const TOOLS=[["RSI", "Speed of price moves, 0-100", "Read with trend", "Sell only because above 70", "STD;RSI"], ["MACD", "Momentum from two averages", "Wait for candle close", "Trade every cross in flat market", "STD;MACD"], ["EMA", "Recent-price weighted average", "Use for trend direction", "Treat as sure support", "STD;EMA"], ["SMA", "Simple average price", "Use 50 and 200 for big trend", "Use for quick scalps", "STD;SMA"], ["Bollinger Bands", "Volatility range", "Watch for squeeze", "Assume band touch means reversal", "STD;Bollinger_Bands"], ["VWAP", "Volume weighted day price", "Use intraday", "Use on daily charts", "STD;VWAP"], ["Stochastic", "Close within recent range", "Use in sideways market", "Fight a strong trend", "STD;Stochastic"], ["ATR", "Average candle range", "Size stop-loss with it", "Read it as direction", "STD;Average_True_Range"], ["Supertrend", "Trend following line", "Trail your stop", "Use in choppy market", "STD;Supertrend"], ["ADX", "Trend strength", "Trade trends above 25", "Read it as direction", "STD;Average_Directional_Index"], ["Volume", "Quantity traded", "Confirm breakouts", "Trust low volume moves", "STD;Volume"], ["OBV", "Running volume flow", "Look for divergence", "Use alone", "STD;On_Balance_Volume"], ["CCI", "Distance from average", "Confirm with price", "Chase extremes", "STD;CCI"], ["Parabolic SAR", "Stop and reverse dots", "Use as trailing stop", "Use in flat market", "STD;PSAR"], ["Ichimoku", "Trend cloud", "Check price against cloud", "Add more indicators on top", "STD;Ichimoku_Cloud"], ["Support", "Level where buying appeared", "Mark zones, not exact lines", "Buy a clear breakdown"], ["Resistance", "Level where selling appeared", "Wait for close above", "Buy just under it"], ["Trendline", "Line joining swings", "Use at least 3 touches", "Redraw to suit your view"], ["Breakout", "Price leaves a range", "Wait for volume", "Chase a huge candle"], ["Pullback", "Short dip in a trend", "Enter near support", "Confuse it with reversal"], ["Doji", "Indecision candle", "Wait for next candle", "Trade it alone"], ["Hammer", "Long lower wick", "Look after a fall", "Ignore trend"], ["Engulfing", "Candle covers previous one", "Confirm at a level", "Use on tiny timeframes"], ["Fibonacci", "Retracement levels", "Draw on clear swings", "Treat as exact"], ["Pivot Points", "Day levels from yesterday", "Use intraday", "Use for investing"], ["Gap", "Jump between sessions", "Check news", "Assume every gap fills"], ["Stop-loss", "Exit that limits loss", "Set before entry", "Move it further away"], ["Target", "Planned exit price", "Aim at least 2x risk", "Raise it from greed"], ["Position size", "How much to buy", "Risk 1_ or less per trade", "Put everything in one trade"], ["Risk reward", "Gain compared with loss", "Skip below 1:2", "Ignore fees"], ["Daily loss limit", "Maximum loss per day", "Stop when hit", "Revenge trade"], ["Leverage", "Borrowed exposure", "Avoid as a beginner", "Use maximum leverage"], ["Margin", "Money blocked for a trade", "Keep a buffer", "Ignore margin calls"], ["Diversification", "Spread of holdings", "Mix sectors", "Buy 50 things you do not know"], ["Market order", "Fills at current price", "Use in liquid markets", "Use in thin ones"], ["Limit order", "Fills at your price or better", "Use to control price", "Assume it will fill"], ["Square off", "Close intraday position", "Exit before broker cutoff", "Leave it to the last minute"], ["Short selling", "Sell first, buy later", "Always use a stop", "Forget loss can be unlimited"], ["Scalping", "Very quick trades", "Count charges first", "Do it on slow internet"], ["Swing trade", "Hold days to weeks", "Follow daily trend", "Watch every minute"], ["Backtest", "Test rules on old data", "Include fees", "Tune until it looks perfect"], ["Paper trade", "Practice with virtual money", "Practice many weeks", "Treat it as real proof"], ["Trade journal", "Record of trades", "Write the reason", "Record only wins"], ["Psychology", "Fear and greed", "Follow your plan", "Trade when upset"], ["News events", "Results and policy days", "Check the calendar", "Gamble before results"], ["Charges and tax", "Brokerage and taxes", "Calculate net profit", "Ignore small fees"], ["Liquidity", "Ease of buying and selling", "Prefer high volume", "Buy illiquid scrips"], ["Volatility", "How much price swings", "Reduce size when high", "Keep same size always"], ["Futures", "Contract for later date", "Learn margin first", "Start without capital buffer"], ["Options", "Right to buy or sell", "Know time decay", "Buy cheap far strikes blindly"], ["Scam safety", "Protecting your money", "Use registered brokers", "Believe guaranteed returns"]];
-function widget(box,symbol,study){
-  box.textContent="";const sc=document.createElement("script");
-  sc.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-  sc.textContent=JSON.stringify({width:"100%",height:box.id==="tc"?380:430,symbol,interval:"D",theme:"dark",style:"1",allow_symbol_change:true,studies:study?[study]:[]});
-  box.appendChild(sc);
-}
-const button=(parent,text,fn)=>{const b=document.createElement("button");b.textContent=text;b.onclick=fn;$(parent).appendChild(b)};
-[["NSE","NSE:NIFTY"],["BSE","BSE:SENSEX"],["Korea","KRX:KOSPI"],["Karachi","PSX:KSE100"],["US","SP:SPX"],["Nasdaq","NASDAQ:NDX"],["London","TVC:UKX"],["Germany","XETR:DAX"],["Japan","TVC:NI225"],["Hong Kong","TVC:HSI"],["China","SSE:000001"],["Forex","FX:EURUSD"],["Gold","TVC:GOLD"]].forEach(m=>button("mk",m[0],()=>widget($("world"),m[1])));
-TOOLS.forEach(t=>button("list",t[0],()=>{
-  $("info").hidden=false;$("tn").textContent=t[0];$("tw").textContent=t[1];$("td").textContent="Do: "+t[2];$("tx").textContent="Don't: "+t[3];
-  widget($("tc"),"BSE:SENSEX",t[4]);$("info").scrollIntoView();
-}));
-$("find").oninput=()=>{const q=$("find").value.toLowerCase().replace(/-/g," ");[...$("list").children].forEach((b,i)=>b.hidden=!TOOLS[i].join(" ").toLowerCase().replace(/-/g," ").includes(q))};
-let worldLoaded=false;
-function tab(n){
-  [["crypto","tabC"],["worldWrap","tabW"],["tools","tabT"]].forEach(([v,t])=>{$(v).hidden=v!==n;$(t).classList.toggle("on",v===n)});
-  if(n==="worldWrap"&&!worldLoaded){worldLoaded=true;widget($("world"),"BSE:SENSEX")}
-}
-$("tabC").onclick=()=>tab("crypto");$("tabW").onclick=()=>tab("worldWrap");$("tabT").onclick=()=>tab("tools");
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-if(firebaseConfig.apiKey){
-  firebase.initializeApp(firebaseConfig);
-  const auth=firebase.auth();
-  auth.onAuthStateChanged(u=>{user=u?u.uid:"guest";$("login").textContent=u?"Sign out "+(u.displayName||""):"Sign in with Google";load()});
-  $("login").onclick=()=>auth.currentUser?auth.signOut():auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>log("Login failed: "+e.code));
-}else $("login").onclick=()=>alert("Add your Firebase config in index.html to turn on Google login.");
-
-
-const addPage=(id,label,html)=>{
-  const d=document.createElement("div");d.id=id;d.hidden=true;d.style.padding="12px";d.innerHTML="<section>"+html+"</section>";document.body.insertBefore(d,document.querySelector("body>script"));
-  const b=document.createElement("button");b.textContent=label;$("login").before(b);return b;
-};
-const own={tabC:"crypto",tabW:"worldWrap",tabT:"tools"};
-function show(view,btn){
-  ["crypto","worldWrap","tools","market","folio","help"].forEach(v=>{if($(v))$(v).hidden=v!==view});
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===btn));
-}
-for(const t in own){const old=$(t).onclick;$(t).onclick=()=>{old&&old();show(own[t],$(t))}}
-$("tabC").textContent="Crypto";
-const MARKETS=[["Gold","GOLD","TVC:GOLD",2600],["Silver","SILVER","TVC:SILVER",30],["Capital (shares)","SHARE","BSE:RELIANCE",1400],["Forex","EURUSD","FX:EURUSD",1.1],["Crude oil","OIL","TVC:USOIL",75]];
-const pf=addPage("folio","Portfolio",'<h3>Portfolio</h3><p id="fc"></p><ul id="fl"></ul>');
-pf.onclick=()=>{show("folio",pf);$("fc").textContent="Virtual cash: "+fmt(acct.cash);$("fl").textContent="";
-  const held=Object.entries(acct.pos).filter(e=>e[1]>0);
-  (held.length?held.map(e=>e[0]+": "+e[1].toFixed(5)):["No holdings yet. Buy something on a market page."]).forEach(x=>{const li=document.createElement("li");li.textContent=x;$("fl").appendChild(li)})};
-const hp=addPage("help","Help",'<h3>Help</h3><p>Practice first with virtual money. Set a stop level before every trade. Use Square off all to close positions. Search any topic on the Settings and tools page. Nothing here is financial advice.</p>');
-hp.onclick=()=>show("help",hp);
-const mp=document.createElement("div");
-addPage("market","x",'<h3 id="mt"></h3><div id="mc"></div>').remove();
-MARKETS.forEach(m=>{const b=document.createElement("button");b.textContent=m[0];$("tabW").before(b);b.onclick=()=>{show("market",b);$("mt").textContent=m[0]+" (chart only)";widget($("mc"),m[2])}});
-load();connect();
-</script>
+<script src="app.js"></script>
 </body>
 </html>

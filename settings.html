@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Settings — NiveshPulseTrade</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="styles.css" />
+<meta name="theme-color" content="#0e1116" />
+</head>
+<body data-page="settings">
+<div class="app">
+  <header class="topbar">
+    <div class="logo">📈 NiveshPulseTrade</div>
+    <div class="balance">Cash: <b id="cash">$10,000.00</b></div>
+  </header>
+  <nav class="main-nav">
+    <a href="index.html">Dashboard</a>
+    <a href="markets.html">Markets</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="algo.html">Algo Bot</a>
+    <a href="settings.html" class="active">Settings</a>
+  </nav>
+
+  <div class="panel">
+    <h3>Virtual Account</h3>
+    <p style="font-size:.86rem;color:var(--muted);margin-bottom:10px">
+      Current starting balance: <b id="curStartCash">$10,000.00</b>
+    </p>
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="resetAccount(10000)">Reset $10k</button>
+      <button class="btn btn-ghost" onclick="resetAccount(50000)">Reset $50k</button>
+      <button class="btn btn-ghost" onclick="resetAccount(100000)">Reset $100k</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Backup & Restore</h3>
+    <div class="actions">
+      <button class="btn btn-accent" onclick="exportBackup()">Download Backup JSON</button>
+      <label class="btn btn-ghost" style="text-align:center;cursor:pointer">
+        Import Backup
+        <input type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>PWA & Cache</h3>
+    <div class="actions">
+      <button class="btn btn-buy" id="installBtn" onclick="installPWA()">Install App</button>
+      <button class="btn btn-ghost" onclick="clearCacheReload()">Clear Cache & Reload</button>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

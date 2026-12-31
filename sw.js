@@ -1,5 +1,15 @@
-const CACHE = 'npt-v2';
-const STATIC = ['./', './index.html', './styles.css', './app.js', './manifest.json'];
+const CACHE = 'npt-v3';
+const STATIC = [
+  './',
+  './index.html',
+  './markets.html',
+  './portfolio.html',
+  './algo.html',
+  './settings.html',
+  './styles.css',
+  './app.js',
+  './manifest.json'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(STATIC)).then(() => self.skipWaiting()));

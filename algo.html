@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Algo Bot — NiveshPulseTrade</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="styles.css" />
+<meta name="theme-color" content="#0e1116" />
+</head>
+<body data-page="algo">
+<div class="app">
+  <header class="topbar">
+    <div class="logo">📈 NiveshPulseTrade</div>
+    <div class="balance">Cash: <b id="cash">$10,000.00</b></div>
+  </header>
+  <nav class="main-nav">
+    <a href="index.html">Dashboard</a>
+    <a href="markets.html">Markets</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="algo.html" class="active">Algo Bot</a>
+    <a href="settings.html">Settings</a>
+  </nav>
+
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">EMA 9 / 21 Auto Trading Bot</h3>
+      <span id="algoStatus" class="badge off">STOPPED</span>
+    </div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:12px">
+      Bot automatically BUY karega jab EMA 9 > EMA 21 ho, aur SELL karega jab EMA 9 < EMA 21 ho jaye.
+    </p>
+
+    <div class="form-row">
+      <select id="algoSymbol" onchange="updateAlgoConfig()"></select>
+      <input type="number" id="algoQty" placeholder="Qty per trade" step="any" min="0.0001" onchange="updateAlgoConfig()" />
+    </div>
+    <div class="actions">
+      <button class="btn btn-accent" onclick="toggleAlgo()">Start / Stop Algo Bot</button>
+    </div>
+
+    <div class="stats-3" style="margin-top:14px">
+      <div class="stat"><label>Live Price</label><div id="algoPrice">—</div></div>
+      <div class="stat"><label>EMA 9</label><div id="algoEma9">—</div></div>
+      <div class="stat"><label>EMA 21</label><div id="algoEma21">—</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Bot Chart</h3>
+    <canvas id="algoChart" class="chart-box"></canvas>
+  </div>
+
+  <div class="panel">
+    <h3>Bot Activity Logs</h3>
+    <div id="algoLogs" class="log-box"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
